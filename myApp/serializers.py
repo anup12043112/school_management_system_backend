@@ -50,9 +50,15 @@ class TeacherSerializer(serializers.ModelSerializer):
         return fields
 
 
+class SectionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Section
+        fields = "__all__"
+
+
 class StudentSerializer(serializers.ModelSerializer):
     user = UserSerializer(read_only=True)
-    section = serializers.SlugRelatedField(slug_field="section", read_only=True)
+    section = SectionSerializer(read_only=True)
     student_id = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.all(), write_only=True, source="user"
     )
@@ -77,10 +83,10 @@ class ParentSerializer(serializers.ModelSerializer):
     user = UserSerializer(read_only=True)
     children = StudentSerializer(read_only=True)
     parent_id = serializers.PrimaryKeyRelatedField(
-        queryset=Parent.objects.all(), source="user", write_only=True
+        queryset=User.objects.all(), source="user", write_only=True
     )
     children_id = serializers.PrimaryKeyRelatedField(
-        queryset=Student.objects.all(), source="student", write_only=True
+        queryset=Student.objects.all(), source="children", write_only=True
     )
 
     class Meta:
@@ -94,12 +100,6 @@ class ParentSerializer(serializers.ModelSerializer):
             fields["user"].read_only = True
             fields["children"].read_only = True
         return fields
-
-
-class SectionSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Section
-        fields = "__all__"
 
 
 class SubjectSerializer(serializers.ModelSerializer):

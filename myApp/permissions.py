@@ -93,10 +93,8 @@ class ManageAttendance(BasePermission):
         action = view.action 
         if action in ["list", "retrieve"]:
             return True
-        if action in ["partial_update"]:
-            return role in ["admin", "teacher"]
 
-        return role == "admin"
+        return role in ["admin", "teacher"]
     
     def has_object_permission(self, request, view, obj):
         role = request.user.role

@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from rest_framework.filters import SearchFilter
 from rest_framework.pagination import PageNumberPagination
 
+
 from .models import (
     User,
     Teacher,
@@ -62,9 +63,9 @@ class TeacherView(ModelViewSet):
 
     filter_backends = [SearchFilter]
     search_fields = [
-        "student__user__first_name",
-        "student__user__last_name",
-        "student__user__username",
+        "user__first_name",
+        "user__last_name",
+        "user__username",
     ]
 
     def get_queryset(self):
@@ -115,9 +116,9 @@ class StudentView(ModelViewSet):
             if section:
                 queryset = queryset.filter(section__section=section)
             return queryset
-
         if role == "student":
             return Student.objects.filter(id=self.request.user.student.id)
+        
         return Student.objects.none()
 
 
@@ -127,9 +128,9 @@ class ParentView(ModelViewSet):
 
     filter_backends = [SearchFilter]
     search_fields = [
-        "student__user__first_name",
-        "student__user__last_name",
-        "student__user__username",
+        "user__first_name",
+        "user__last_name",
+        "user__username",
     ]
 
     def get_queryset(self):
@@ -221,7 +222,7 @@ class AttendanceView(ModelViewSet):
         "student__user__last_name",
         "student__user__username",
     ]
-
+    
     def get_queryset(self):
         order = self.request.query_params.get("order")  # for ordering
         section = self.request.query_params.get("section")  # for filtering
@@ -273,6 +274,8 @@ class MarksView(ModelViewSet):
         queryset = Marks.objects.all()
         role = self.request.user.role
         if role in ["admin", "teacher"]:
+            if role == "teacher":
+                queryset= queryset.filter(subject__subject = self.request.user.teacher.teachingassignment_set.all()[0].subject)
             if sec:
                 queryset = queryset.filter(student__section__section = sec)
             if exam: 
@@ -330,3 +333,49 @@ class MeView(APIView):
                 "role": request.user.role,
             }
         )
+
+
+class CountView(APIView):
+    permission_classes = [IsAdminUser]
+
+    studentCount = Student.objects.all().count()
+    teacherCount = Teacher.objects.all().count()
+    parentCount = Parent.objects.all().count()
+    sectionCount = Section.objects.all().count()
+
+    def get(self, response):
+        return Response(
+            {
+                "students": self.studentCount,
+                "parents": self.parentCount,
+                "teachers": self.teacherCount,
+                "sections": self.sectionCount,
+            }
+        )
+    
+
+
+class ChildAttendance(ModelViewSet):
+    permission_classes = [ManageAttendance]
+    serializer_class = AttendanceSerializer
+    def get_queryset(self):
+        role = self.request.user.role
+        if role == "parent":
+            child = self.request.user.parent.children
+            return Attendance.objects.filter(student__user__username=child)
+        
+        return Attendance.objects.none()
+    
+
+
+class ChildMarks(ModelViewSet):
+    permission_classes = [ManageMarks]
+    serializer_class = MarksSerializer
+    def get_queryset(self):
+        role = self.request.user.role
+        if role == "parent":
+            child = self.request.user.parent.children
+            return Marks.objects.filter(student__user__username=child)
+        
+        return Marks.objects.none()
+    
