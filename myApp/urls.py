@@ -1,5 +1,5 @@
 from django.urls import path, include
-from .views import UserView, TeacherView, StudentView, ParentView, SectionView, SubjectView, TeachingAssignmentView, AttendanceView, MarksView, NoticeView, MeView, MarksSummary, CountView, ChildAttendance, ChildMarks
+from .views import UserView, TeacherView, StudentView, ParentView, SectionView, SubjectView, TeachingAssignmentView, AttendanceView, MarksView, NoticeView, ActivityLogView, MeView, MarksSummary, CountView, ChildAttendance, ChildMarks
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
@@ -17,6 +17,7 @@ router.register("notices", NoticeView, basename="notice")
 router.register("marks-summary", MarksSummary, basename="marksSummary")
 router.register("attendance_my_child", ChildAttendance, basename="attendance_my_child")
 router.register("marks_my_child", ChildMarks, basename="marks_my_child")
+router.register("activity_logs", ActivityLogView, basename="activity_logs")
 
 urlpatterns = [
     path("", include(router.urls)),

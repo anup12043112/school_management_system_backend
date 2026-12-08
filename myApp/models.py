@@ -130,10 +130,11 @@ class Notice(models.Model):
 
 class ActivityLogs(models.Model):
     action = models.CharField(max_length=20)
-    actor = models.ForeignKey(User, on_delete=models.SET_NULL, blank=True, null=True, related_name="activity_logs")
+    actor = models.CharField(max_length=50)
     model_name = models.CharField(max_length=50)
-    object_id = models.PositiveIntegerField()
-    description = models.TextField()
     changes = models.JSONField(default=dict)
-    comment = models.TextField(blank=True) #Optional 
+    comment = models.TextField(blank=True)  # Optional
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.action} by {self.actor}"

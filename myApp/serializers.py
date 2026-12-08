@@ -10,6 +10,7 @@ from .models import (
     Attendance,
     Marks,
     Notice,
+    ActivityLogs
 )
 
 
@@ -173,3 +174,10 @@ class NoticeSerializer(serializers.ModelSerializer):
             fields["date"].read_only = True
             fields["posted_by"].read_only = True
         return fields
+
+
+
+class ActivityLogSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ActivityLogs
+        fields = "__all__"

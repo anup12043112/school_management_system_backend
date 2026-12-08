@@ -16,6 +16,7 @@ from .models import (
     Attendance,
     Marks,
     Notice,
+    ActivityLogs
 )
 from .serializers import (
     UserSerializer,
@@ -28,6 +29,7 @@ from .serializers import (
     AttendanceSerializer,
     MarksSerializer,
     NoticeSerializer,
+    ActivityLogSerializer
 )
 
 from rest_framework.permissions import IsAuthenticated, BasePermission, IsAdminUser
@@ -335,6 +337,14 @@ class MeView(APIView):
         )
 
 
+
+class ActivityLogView(ModelViewSet):
+    serializer_class = ActivityLogSerializer
+    queryset = ActivityLogs.objects.all()
+    permission_classes = [IsAuthenticated]
+
+
+    
 class CountView(APIView):
     permission_classes = [IsAdminUser]
 
